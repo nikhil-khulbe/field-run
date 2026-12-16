@@ -10,6 +10,8 @@ interface TokenClaims {
   sub: string;
   typ: 'access' | 'refresh';
   role: SessionUser['role'];
+  /** The demo sandbox, if any. */
+  ws?: string;
 }
 
 declare global {
@@ -17,13 +19,17 @@ declare global {
   namespace Express {
     interface Request {
       userId?: string;
+      workspace?: string;
     }
   }
 }
 
-function issueTokens(user: SessionUser): LoginResponse {
+export function issueTokens(user: SessionUser, workspace?: string): LoginResponse {
   const sign = (typ: TokenClaims['typ'], expiresIn: '15m' | '30d') =>
-    jwt.sign({ typ, role: user.role }, config.JWT_SECRET, { subject: user.id, expiresIn });
+    jwt.sign({ typ, role: user.role, ws: workspace }, config.JWT_SECRET, {
+      subject: user.id,
+      expiresIn,
+    });
   return { accessToken: sign('access', '15m'), refreshToken: sign('refresh', '30d'), user };
 }
 
@@ -44,14 +50,14 @@ export async function login(email: string, password: string): Promise<LoginRespo
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new HttpError(401, 'BAD_CREDENTIALS');
   }
-  return issueTokens({ id: String(user._id), email: user.email, role: user.role });
+  return issueTokens({ id: String(user._id), email: user.email, role: user.role }, user.workspace);
 }
 
 export async function refresh(refreshToken: string): Promise<LoginResponse> {
   const claims = readToken(refreshToken, 'refresh');
   const user = await User.findById(claims.sub).lean();
   if (!user) throw new HttpError(401, 'UNAUTHORIZED');
-  return issueTokens({ id: String(user._id), email: user.email, role: user.role });
+  return issueTokens({ id: String(user._id), email: user.email, role: user.role }, user.workspace);
 }
 
 export function requireRole(role: SessionUser['role']): RequestHandler {
@@ -60,6 +66,7 @@ export function requireRole(role: SessionUser['role']): RequestHandler {
     const claims = readToken(header.replace(/^Bearer /i, ''), 'access');
     if (claims.role !== role) throw new HttpError(403, 'FORBIDDEN');
     req.userId = claims.sub;
+    req.workspace = claims.ws;
     next();
   };
 }

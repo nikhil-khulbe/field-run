@@ -6,6 +6,8 @@ export interface UserDoc {
   passwordHash: string;
   role: 'AGENT' | 'DISPATCHER';
   pushToken?: string | null;
+  /** Set only for demo sandbox accounts. Real accounts share the unnamed workspace. */
+  workspace?: string;
 }
 
 const userSchema = new Schema<UserDoc>({
@@ -13,6 +15,7 @@ const userSchema = new Schema<UserDoc>({
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['AGENT', 'DISPATCHER'], required: true },
   pushToken: String,
+  workspace: { type: String, index: true },
 });
 
 export interface NoteDoc {
@@ -23,6 +26,7 @@ export interface NoteDoc {
 }
 
 export interface JobDoc {
+  workspace?: string;
   title: string;
   customerName: string;
   address: string;
@@ -56,6 +60,7 @@ const noteSchema = new Schema<NoteDoc>(
 );
 
 const jobSchema = new Schema<JobDoc>({
+  workspace: String,
   title: { type: String, required: true },
   customerName: { type: String, required: true },
   address: { type: String, required: true },
@@ -93,6 +98,7 @@ const jobSchema = new Schema<JobDoc>({
   },
 });
 jobSchema.index({ location: '2dsphere' });
+jobSchema.index({ workspace: 1, scheduledFor: 1 });
 jobSchema.index({ assignedTo: 1, rev: 1 });
 jobSchema.index({ assignmentHistory: 1, rev: 1 });
 
@@ -142,6 +148,12 @@ const counterSchema = new Schema<{ _id: string; value: number }>({
   value: { type: Number, required: true },
 });
 
+const sandboxSchema = new Schema<{ _id: string; createdAt: Date }>({
+  _id: { type: String, required: true },
+  createdAt: { type: Date, required: true, index: true },
+});
+
+export const Sandbox = model('Sandbox', sandboxSchema);
 export const User = model('User', userSchema);
 export const Job = model('Job', jobSchema);
 export const Operation = model('Operation', operationSchema);
@@ -156,6 +168,7 @@ export async function prepareDatabase(): Promise<void> {
     Operation.init(),
     LocationPoint.init(),
     Counter.init(),
+    Sandbox.init(),
   ]);
   await Counter.updateOne({ _id: 'rev' }, { $setOnInsert: { value: 0 } }, { upsert: true });
 }

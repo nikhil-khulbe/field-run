@@ -1,9 +1,21 @@
 import type { SignRequest, SignResponse } from '@fieldrun/shared';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
 import { config } from '../config';
 
 export const UPLOAD_KEY_PATTERN =
   /^jobs\/[a-f0-9]{24}\/(photo|signature)-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+// Tests get their own folder, because they delete it afterwards.
+export const UPLOAD_DIR = path.resolve(
+  __dirname,
+  config.NODE_ENV === 'test' ? '../../.uploads-test' : '../../.uploads',
+);
+
+/** Pictures shipped with the server, used by demo sample jobs. */
+export const SAMPLE_PHOTO_KEY = 'samples/photo.svg';
+export const SAMPLE_SIGNATURE_KEY = 'samples/signature.svg';
 
 const DEV_UPLOAD_TTL_S = 60 * 60;
 const DEV_VIEW_TTL_S = 10 * 60;
@@ -34,6 +46,8 @@ export function verifyDevView(key: string, expires: string, signature: string): 
 
 /** Where a dispatcher's browser can load a stored proof image, or null if it cannot. */
 export function viewUrl(key: string): string | null {
+  // Phones cannot name these: a completion key has to start with jobs/{jobId}/.
+  if (key === SAMPLE_PHOTO_KEY || key === SAMPLE_SIGNATURE_KEY) return key;
   // Completion keys come from a phone, so only well-formed ones are turned into links.
   if (!UPLOAD_KEY_PATTERN.test(key)) return null;
   if (cloudinaryConfigured()) {
@@ -42,6 +56,24 @@ export function viewUrl(key: string): string | null {
   if (config.NODE_ENV === 'production') return null;
   const expires = String(Math.floor(Date.now() / 1000) + DEV_VIEW_TTL_S);
   return `dev-uploads/${key}?expires=${expires}&signature=${devViewSignature(key, expires)}`;
+}
+
+/** Deletes every proof image of a job. */
+export async function deleteUploads(jobId: string): Promise<void> {
+  if (!cloudinaryConfigured()) {
+    await rm(path.join(UPLOAD_DIR, 'jobs', jobId), { recursive: true, force: true });
+    return;
+  }
+  const credentials = `${config.CLOUDINARY_API_KEY}:${config.CLOUDINARY_API_SECRET}`;
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${config.CLOUDINARY_CLOUD_NAME}` +
+      `/resources/image/upload?prefix=${encodeURIComponent(`jobs/${jobId}/`)}`,
+    {
+      method: 'DELETE',
+      headers: { authorization: `Basic ${Buffer.from(credentials).toString('base64')}` },
+    },
+  );
+  if (!res.ok) throw new Error(`Cloudinary delete failed with ${res.status}`);
 }
 
 /**

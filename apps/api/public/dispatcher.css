@@ -277,6 +277,27 @@ label select {
   display: none;
 }
 
+#demo {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+#login-form #demo .muted {
+  margin: 0;
+  font-size: 13px;
+}
+#demo-info {
+  padding: 12px 14px;
+  font-size: 13px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+#demo-info code {
+  font-weight: 600;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
 /* ---- board ---- */
 main {
   display: grid;

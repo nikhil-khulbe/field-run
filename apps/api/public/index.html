@@ -82,6 +82,10 @@
         </label>
         <p id="login-error" class="error" role="alert"></p>
         <button type="submit" class="primary">Sign in</button>
+        <div id="demo" hidden>
+          <button type="button" id="try-demo" class="ghost">Try the demo</button>
+          <p class="muted">No account needed. You get your own sample data for a day.</p>
+        </div>
       </form>
     </section>
 
@@ -99,6 +103,12 @@
           <div><dt>On site</dt><dd id="stat-site">0</dd></div>
           <div><dt>Completed</dt><dd id="stat-done">0</dd></div>
         </dl>
+
+        <div id="demo-info" hidden>
+          <strong>Your private demo</strong>
+          <p>It is deleted after 24 hours. To try the Android app, sign in there with:</p>
+          <p><code id="demo-email"></code><br />Password: <code id="demo-password"></code></p>
+        </div>
 
         <input id="search" type="search" placeholder="Search jobs or customers" aria-label="Search jobs" />
         <div class="tabs" role="group" aria-label="Filter jobs">

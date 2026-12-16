@@ -15,6 +15,9 @@ services:
         value: '22'
       - key: JWT_SECRET
         generateValue: true
+      # This deployment is the public portfolio demo.
+      - key: DEMO_MODE
+        value: 'true'
       - key: MONGODB_URI
         sync: false
       - key: CLOUDINARY_CLOUD_NAME

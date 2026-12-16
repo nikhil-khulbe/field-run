@@ -27,6 +27,8 @@ const EXPLAIN = {
 export default function ShiftScreen() {
   const on = useLive(() => isShiftOn());
   const email = useLive(() => repo.get('email'));
+  const demoDispatcher = useLive(() => repo.get('demoDispatcher'));
+  const demoPassword = useLive(() => repo.get('demoPassword'));
   const [points, setPoints] = useState(() => repo.pointCounts());
   const [step, setStep] = useState<Step>('none');
   const [access, setAccess] = useState({ foreground: false, background: false });
@@ -137,6 +139,19 @@ export default function ShiftScreen() {
           </Text>
           <Text className="font-inter text-xs text-muted">Server: {API_URL}</Text>
         </Card>
+
+        {demoDispatcher ? (
+          <Card className="gap-1">
+            <Text className="font-inter-semibold text-base text-ink">See the dispatcher view</Text>
+            <Text className="font-inter text-sm text-muted">Open {API_URL} and sign in with:</Text>
+            <Text selectable className="font-inter-medium text-sm text-ink">
+              {demoDispatcher}
+            </Text>
+            <Text selectable className="font-inter-medium text-sm text-ink">
+              Password: {demoPassword}
+            </Text>
+          </Card>
+        ) : null}
 
         <Button variant="secondary" icon={LogOut} label="Sign out" onPress={signOut} />
       </ScrollView>

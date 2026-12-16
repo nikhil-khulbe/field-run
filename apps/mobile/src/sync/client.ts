@@ -1,5 +1,6 @@
 /** The HTTP side of sync. No Expo imports, so it can be tested with a fake fetch. */
 import type {
+  DemoSession,
   LocationPointInput,
   LoginResponse,
   PullResponse,
@@ -97,6 +98,9 @@ export function createApiClient({
   return {
     login: async (email: string, password: string) =>
       parse<LoginResponse>(await send('/auth/login', json({ email, password }))),
+    /** Only answered by a server in demo mode. */
+    demo: async (center?: { lat: number; lng: number }) =>
+      parse<DemoSession>(await send('/demo/session', json({ center }))),
     push: (ops: unknown[]) => authed<PushResponse>('/sync/push', json({ ops })),
     pull: (cursor: number) => authed<PullResponse>(`/sync/pull?cursor=${cursor}`),
     sign: (request: SignRequest) => authed<SignResponse>('/attachments/sign', json(request)),

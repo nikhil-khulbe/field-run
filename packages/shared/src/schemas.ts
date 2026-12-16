@@ -46,6 +46,11 @@ export const pushRequestSchema = z.object({ ops: z.array(z.unknown()).min(1).max
 
 export const loginSchema = z.object({ email: z.email(), password: z.string().min(1).max(200) });
 export const refreshSchema = z.object({ refreshToken: z.string().min(1) });
+export const demoSessionSchema = z.object({
+  center: z
+    .object({ lat: z.number().min(-85).max(85), lng: z.number().min(-180).max(180) })
+    .optional(),
+});
 export const deviceSchema = z.object({ pushToken: z.string().min(1).max(200) });
 
 export const signSchema = z.object({
@@ -98,6 +103,15 @@ export interface RemovedJob {
 
 export type JobChange = JobDto | RemovedJob;
 export const isRemoved = (change: JobChange): change is RemovedJob => 'removed' in change;
+
+/** A visitor's private sample account, on a server running in demo mode. */
+export interface DemoSession {
+  dispatcher: LoginResponse;
+  agent: LoginResponse;
+  /** The same for both accounts, so the visitor can sign in on another device. */
+  password: string;
+  expiresAt: string;
+}
 
 export interface PullResponse {
   changes: JobChange[];

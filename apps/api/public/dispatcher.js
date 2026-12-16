@@ -65,7 +65,12 @@ function element(tag, text, className) {
   return node;
 }
 
-const agentName = (id) => agents.find((a) => a.id === id)?.email.split('@')[0] ?? 'unknown';
+function agentName(id) {
+  const email = agents.find((a) => a.id === id)?.email;
+  if (!email) return 'unknown';
+  // Demo addresses end in a random code that means nothing to the visitor.
+  return email.endsWith('@fieldrun.demo') ? email.split('-')[0] : email.split('@')[0];
+}
 
 function agentOptions(selected) {
   return agents.map((agent) => {
@@ -76,11 +81,14 @@ function agentOptions(selected) {
   });
 }
 
+const explain = (error) =>
+  error.message === 'DEMO_LIMIT' ? 'The demo allows up to 30 jobs.' : error.message;
+
 async function change(jobId, body) {
   try {
     await call(`admin/jobs/${jobId}`, { method: 'PATCH', body: JSON.stringify(body) });
   } catch (error) {
-    say(error.message);
+    say(explain(error));
   }
   drawn = '';
   await refresh();
@@ -262,7 +270,7 @@ function openCreate(position) {
       });
       await refresh();
     } catch (error) {
-      say(error.message);
+      say(explain(error));
     }
   };
   dialog.returnValue = '';
@@ -290,6 +298,41 @@ function loginError(error) {
   return error.message;
 }
 
+async function enter(session) {
+  tokens = session;
+  agents = (await call('admin/agents')).agents;
+  openBoard();
+  await refresh();
+  setInterval(() => refresh().catch((error) => say(error.message)), 15000);
+}
+
+// The button only appears on a server that runs in demo mode.
+fetch('demo')
+  .then((res) => ($('#demo').hidden = !res.ok))
+  .catch(() => {});
+
+$('#try-demo').onclick = async () => {
+  const button = $('#try-demo');
+  button.disabled = true;
+  button.textContent = 'Setting up your demo…';
+  $('#login-error').textContent = '';
+  try {
+    const demo = await call('demo/session', { method: 'POST', body: '{}' });
+    $('#demo-email').textContent = demo.agent.user.email;
+    $('#demo-password').textContent = demo.password;
+    $('#demo-info').hidden = false;
+    await enter(demo.dispatcher);
+  } catch (error) {
+    $('#login-error').textContent =
+      error.status === 429 || error.status === 503
+        ? 'The demo is busy. Please try again later.'
+        : 'Could not start the demo. Please try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Try the demo';
+  }
+};
+
 $('#reveal').onclick = () => {
   const input = $('#login-form').password;
   const reveal = input.type === 'password';
@@ -310,11 +353,7 @@ $('#login-form').onsubmit = async (event) => {
       body: JSON.stringify(Object.fromEntries(new FormData(event.target))),
     });
     if (session.user.role !== 'DISPATCHER') throw new Error('This console is for dispatchers.');
-    tokens = session;
-    agents = (await call('admin/agents')).agents;
-    openBoard();
-    await refresh();
-    setInterval(() => refresh().catch((error) => say(error.message)), 15000);
+    await enter(session);
   } catch (error) {
     $('#login-error').textContent = loginError(error);
   } finally {

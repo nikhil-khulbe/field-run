@@ -1,3 +1,5 @@
+import type { LoginResponse } from '@fieldrun/shared';
+import * as Location from 'expo-location';
 import { StatusBar } from 'expo-status-bar';
 import { Eye, EyeOff, Lock, Mail, MapPinCheck, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
@@ -78,6 +80,44 @@ function Field({
 
 const INPUT = 'flex-1 py-3 font-inter text-base text-ink';
 
+/** Set for the public portfolio build, whose server runs in demo mode. */
+const DEMO = process.env.EXPO_PUBLIC_DEMO === 'true';
+const DEMO_DOMAIN = '@fieldrun.demo';
+
+/** Where the visitor is, so the sample jobs can be put around them. Never blocks for long. */
+async function visitorPosition() {
+  try {
+    if (!(await Location.requestForegroundPermissionsAsync()).granted) return undefined;
+    const position =
+      (await Location.getLastKnownPositionAsync()) ??
+      (await Promise.race([
+        Location.getCurrentPositionAsync(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000)),
+      ]));
+    return position
+      ? { lat: position.coords.latitude, lng: position.coords.longitude }
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Makes this the signed-in agent. Returns why not, or null. */
+async function adopt(session: LoginResponse): Promise<string | null> {
+  const previous = repo.get('userId');
+  if (previous && previous !== session.user.id) {
+    // Never throw away a real agent's unsent work. A demo account's work has nowhere to go.
+    if (repo.openCount() > 0 && !repo.get('email')?.endsWith(DEMO_DOMAIN)) {
+      return `Sign in as ${repo.get('email')} first: they have unsent work here.`;
+    }
+    repo.wipe();
+  }
+  repo.set('userId', session.user.id);
+  repo.set('email', session.user.email);
+  await tokenStore.set(session);
+  return null;
+}
+
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
@@ -85,27 +125,19 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'signIn' | 'demo' | null>(null);
 
   async function signIn() {
-    setBusy(true);
+    if (busy) return;
+    setBusy('signIn');
     setError('');
     try {
       const session = await api.login(email.trim(), password);
       if (session.user.role !== 'AGENT') {
         return setError('This app is for field agents.');
       }
-      const previous = repo.get('userId');
-      if (previous && previous !== session.user.id) {
-        // Never throw away another agent's unsent work.
-        if (repo.openCount() > 0) {
-          return setError(`Sign in as ${repo.get('email')} first: they have unsent work here.`);
-        }
-        repo.wipe();
-      }
-      repo.set('userId', session.user.id);
-      repo.set('email', session.user.email);
-      await tokenStore.set(session);
+      const refused = await adopt(session);
+      if (refused) setError(refused);
     } catch (e) {
       if (e instanceof ApiError) {
         setError(e.status === 401 ? 'Wrong email or password.' : 'Check the email and try again.');
@@ -113,7 +145,28 @@ export default function LoginScreen() {
         setError(`Cannot reach the server at ${API_URL}.`);
       }
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  async function tryDemo() {
+    setBusy('demo');
+    setError('');
+    try {
+      const demo = await api.demo(await visitorPosition());
+      const refused = await adopt(demo.agent);
+      if (refused) return setError(refused);
+      // For the Shift tab, so the visitor can open the dashboard for this same data.
+      repo.set('demoDispatcher', demo.dispatcher.user.email);
+      repo.set('demoPassword', demo.password);
+    } catch (e) {
+      setError(
+        e instanceof ApiError
+          ? 'The demo is busy. Please try again later.'
+          : 'The demo server is waking up. Try again in a minute.',
+      );
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -184,7 +237,21 @@ export default function LoginScreen() {
               {error}
             </Text>
           ) : null}
-          <Button label="Sign in" onPress={signIn} busy={busy} disabled={!email || !password} />
+          <Button
+            label="Sign in"
+            onPress={signIn}
+            busy={busy === 'signIn'}
+            disabled={!email || !password || busy === 'demo'}
+          />
+          {DEMO ? (
+            <Button
+              variant="secondary"
+              label="Try the demo"
+              onPress={tryDemo}
+              busy={busy === 'demo'}
+              disabled={busy === 'signIn'}
+            />
+          ) : null}
           <Text className="text-center font-inter text-xs text-muted">
             After the first sign in, the app also opens offline.
           </Text>

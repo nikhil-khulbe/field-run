@@ -113,6 +113,19 @@ npm run mobile    # from the repository root
 `adb reverse` keeps the development connection working in airplane mode. The app itself does not
 sync while Android reports no network, so airplane mode still behaves as offline.
 
+## Public demo mode
+
+For a copy that anyone may try. Set `DEMO_MODE=true` on the server and the sign-in page gets a
+**Try the demo** button. Build the app with `EXPO_PUBLIC_DEMO=true` to get the same button there.
+
+- Each visitor gets a private sandbox: a dispatcher, two agents and sample jobs. Sandboxes cannot
+  see each other or the real accounts.
+- In the app, the sample jobs are placed around the visitor, so check-in works where they are.
+- A sandbox is deleted after 24 hours, with its jobs, locations and uploads.
+- Limits: 10 new sandboxes per hour from one address, 300 at a time, 30 jobs in each.
+
+Leave it off (the default) for real use. `render.yaml` turns it on.
+
 ## Checks
 
 ```bash

@@ -16,6 +16,11 @@ const envSchema = z
       .min(1)
       .default('mongodb://127.0.0.1:27018/fieldrun?replicaSet=rs0&directConnection=true'),
     JWT_SECRET: z.string().min(16).default(DEV_SECRET),
+    /** Lets anyone create a private sample account. For the public portfolio copy only. */
+    DEMO_MODE: z
+      .enum(['true', 'false', ''])
+      .default('false')
+      .transform((value) => value === 'true'),
     CLOUDINARY_CLOUD_NAME: optional,
     CLOUDINARY_API_KEY: optional,
     CLOUDINARY_API_SECRET: optional,

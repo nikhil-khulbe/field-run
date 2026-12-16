@@ -10,10 +10,14 @@ import { errorHandler } from './errors';
 import { adminRoutes } from './routes/admin';
 import { agentRoutes } from './routes/agent';
 import { authRoutes } from './routes/auth';
+import { demoRoutes } from './routes/demo';
 import { devUploadRoutes } from './routes/devUploads';
 import { expoNotifier, type Notifier } from './services/notify';
 
-export function createApp({ notify = expoNotifier }: { notify?: Notifier } = {}) {
+export function createApp({
+  notify = expoNotifier,
+  demo = config.DEMO_MODE,
+}: { notify?: Notifier; demo?: boolean } = {}) {
   const app = express();
   // Render terminates TLS in front of the app.
   app.set('trust proxy', 1);
@@ -74,6 +78,7 @@ export function createApp({ notify = expoNotifier }: { notify?: Notifier } = {})
   if (config.NODE_ENV !== 'production') app.use('/dev-uploads', devUploadRoutes());
   app.use(express.json({ limit: '256kb' }));
   app.use('/auth', authRoutes());
+  if (demo) app.use('/demo', demoRoutes());
   app.use('/admin', adminRoutes(notify));
   // Mounted at the root: its routes carry their own role check.
   app.use(agentRoutes());

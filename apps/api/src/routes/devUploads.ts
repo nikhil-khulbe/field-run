@@ -2,15 +2,13 @@ import { Router } from 'express';
 import multer from 'multer';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { config } from '../config';
 import { HttpError } from '../errors';
-import { UPLOAD_KEY_PATTERN, verifyDevUpload, verifyDevView } from '../services/uploads';
-
-// Tests get their own folder, because they delete it afterwards.
-const UPLOAD_DIR = path.resolve(
-  __dirname,
-  config.NODE_ENV === 'test' ? '../../.uploads-test' : '../../.uploads',
-);
+import {
+  UPLOAD_DIR,
+  UPLOAD_KEY_PATTERN,
+  verifyDevUpload,
+  verifyDevView,
+} from '../services/uploads';
 
 /** Stands in for Cloudinary on a developer machine. Never mounted in production. */
 export function devUploadRoutes() {
