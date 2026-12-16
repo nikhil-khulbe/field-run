@@ -150,6 +150,14 @@ button.ghost {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+/* Every button answers the pointer. */
+button.ghost:hover:not(:disabled),
+button.text:hover,
+.job button:hover,
+.tabs button:hover {
+  filter: brightness(0.95);
+  background-color: var(--accent-soft);
+}
 button.text {
   padding: 4px 8px;
   font-size: 13px;
@@ -281,6 +289,27 @@ label select {
   display: grid;
   gap: 8px;
   text-align: center;
+}
+#try-demo {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 2px solid var(--accent);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+#try-demo:hover:not(:disabled) {
+  color: #fff;
+  background: #2554e8;
+  border-color: #2554e8;
+  box-shadow: 0 8px 20px rgb(37 84 232 / 35%);
+  transform: translateY(-1px);
+}
+#try-demo:active:not(:disabled) {
+  transform: scale(0.98);
 }
 #login-form #demo .muted {
   margin: 0;
