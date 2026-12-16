@@ -4,6 +4,8 @@ services:
     name: fieldrun-api
     runtime: node
     plan: free
+    # Close to the database in Mumbai. Render cannot move a service after creating it.
+    region: singapore
     # Only the API and the shared package: the mobile app's packages are not needed.
     buildCommand: npm ci --omit=dev -w @fieldrun/api -w @fieldrun/shared
     startCommand: npm run start -w @fieldrun/api
