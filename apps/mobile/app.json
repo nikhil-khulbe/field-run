@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "FieldRun",
+    "slug": "fieldrun",
+    "scheme": "fieldrun",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.fieldrun.app",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.fieldrun.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      "expo-status-bar",
+      "expo-sqlite",
+      "@maplibre/maplibre-react-native",
+      "expo-secure-store",
+      "expo-font",
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FieldRun uses your location to show the distance to a job and allow check in.",
+          "locationAlwaysAndWhenInUsePermission": "FieldRun tracks your location only while your shift is on.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "FieldRun uses the camera to photograph proof of a completed job.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

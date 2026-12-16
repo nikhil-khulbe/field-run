@@ -1,0 +1,25 @@
+# Render blueprint. Fill the values marked sync: false in the dashboard.
+services:
+  - type: web
+    name: fieldrun-api
+    runtime: node
+    plan: free
+    # Only the API and the shared package: the mobile app's packages are not needed.
+    buildCommand: npm ci --omit=dev -w @fieldrun/api -w @fieldrun/shared
+    startCommand: npm run start -w @fieldrun/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

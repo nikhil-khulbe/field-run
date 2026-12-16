@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: 246 247 249;
+  --color-surface: 255 255 255;
+  --color-line: 228 231 236;
+  --color-ink: 16 24 40;
+  --color-muted: 93 103 120;
+  --color-accent: 37 84 232;
+  --color-success: 18 128 82;
+  --color-warning: 181 101 6;
+  --color-danger: 194 48 48;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: 11 14 20;
+    --color-surface: 22 27 36;
+    --color-line: 43 51 65;
+    --color-ink: 240 243 248;
+    --color-muted: 156 166 184;
+    --color-accent: 120 154 255;
+    --color-success: 61 204 141;
+    --color-warning: 240 176 72;
+    --color-danger: 255 122 122;
+  }
+}

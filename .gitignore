@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.mongo-data/
+*.log
+.expo/
+*.tsbuildinfo
+.uploads/
+.uploads-test/
