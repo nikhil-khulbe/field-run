@@ -1,4 +1,65 @@
-# FieldRun
+<div align="center">
+
+# 🚜 FieldRun
+
+**An offline-first field-service app with a web dispatcher dashboard.**
+
+![React Native](https://img.shields.io/badge/React_Native-Expo-000020?style=flat-square&logo=expo&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Outbox-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
+[🌐 Live demo](https://fieldrun-api.onrender.com) · [📱 Download APK](https://github.com/nikhil-khulbe/field-run/releases/latest/download/FieldRun.apk) · [🐛 Report an issue](https://github.com/nikhil-khulbe/field-run/issues)
+
+</div>
+
+---
+
+## 📌 Project Description
+
+**FieldRun** is built for agents who work where the network does not: basements, rural sites, lifts and moving vehicles. An agent can start a job, add notes, check in at the site, capture a photo and a signature, and complete the job entirely offline. When the connection returns, the app syncs the queued work and the server applies every action **exactly once**, even if a reply is lost or a request is retried.
+
+**Core objectives**
+
+- Never block an agent on the network: every screen reads from local SQLite and every action is a local transaction.
+- Make sync safe: a SQLite outbox on the phone plus an idempotent API on the server means no duplicate or lost work.
+- Give dispatchers a live view: a web dashboard to assign jobs, follow agents and review proof of work.
+- Be easy to try: a public demo where each visitor gets a private sandbox, no account needed.
+
+## ✨ Key Features
+
+- 📴 **Offline-first sync:** SQLite outbox with an idempotent API, so offline work syncs exactly once.
+- 📍 **Geofenced check-in:** a 100 m radius check validated on the device and again on the server.
+- 📸 **Proof of work:** photo and signature capture with retrying background uploads.
+- 🛰️ **Background GPS tracking** so dispatchers can see where agents are.
+- 🧭 **Clear conflict handling:** cancelled, reassigned or out-of-order jobs are surfaced for review instead of silently overwritten.
+- 🖥️ **Web dispatcher dashboard** served by the API.
+- 🧪 **86 automated tests and CI**, including a chaos run with lost replies and a server restart.
+- 🌐 **Public demo mode** with a private sandbox per visitor, deleted after 24 hours.
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Mobile app | React Native (Expo), TypeScript, SQLite |
+| Backend API | Node.js, Express |
+| Database | MongoDB (Atlas in production) |
+| Media storage | Cloudinary (local disk fallback in development) |
+| Shared code | A shared package for op schemas, the job state machine and the distance check |
+| Builds and CI | EAS Build (Android APK), GitHub Actions |
+| Hosting | Render |
+
+## 🖼️ Live Demo and Visuals
+
+- **Try it now:** open the [live demo](https://fieldrun-api.onrender.com) and click **Try the demo**. No account is needed.
+- **On your phone:** install the [Android APK](https://github.com/nikhil-khulbe/field-run/releases/latest/download/FieldRun.apk), tap **Try the demo**, and the sample jobs are placed around your location so check-in works where you are.
+- ⏳ The demo runs on free hosting, so the first load can take up to a minute.
+
+---
+
+## 🧭 Overview
 
 An offline-first app for field agents. Agents start jobs, add notes, check in within 100 m of
 the site, capture a photo and signature, and complete the job, all without a network. The work
@@ -68,7 +129,9 @@ sequenceDiagram
 | Same `opId` again | `duplicate` | Nothing |
 | Notes | Always kept | Nothing |
 
-## Run the server
+## ⚙️ Setup and Installation
+
+### Run the server
 
 Needs Node 22.13 or newer.
 
@@ -91,7 +154,7 @@ To put the jobs near you: `SEED_LAT=.. SEED_LNG=.. npm run seed -- --reset`.
 
 Without Cloudinary keys, uploads are saved to `apps/api/.uploads`.
 
-## Run the app on Android
+### Run the app on Android
 
 The app uses native modules, so Expo Go will not work. Build a development APK once, and again
 after any native config change:
